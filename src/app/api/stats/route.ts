@@ -1,11 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { promises as fs } from 'fs'
 import path from 'path'
+import { existsSync } from 'fs'
 
-const WORKSPACE_DIR = '/home/connor_patton/.openclaw/workspace'
+// Support both local and Railway deployments
+const WORKSPACE_DIR = process.env.WORKSPACE_DIR || '/home/connor_patton/.openclaw/workspace'
 
 export async function GET(request: NextRequest) {
   try {
+    // Check if workspace directory exists
+    if (!existsSync(WORKSPACE_DIR)) {
+      // Return sample stats for Railway deployment
+      return NextResponse.json({
+        stats: {
+          memoryFiles: 1,
+          noteFiles: 1,
+          conversations: 0,
+          status: 'Live (Sample Data)',
+          lastActivity: 'System running',
+          timestamp: new Date().toISOString()
+        }
+      })
+    }
+    
     let memoryFileCount = 0
     let noteFileCount = 0
     let totalSize = 0

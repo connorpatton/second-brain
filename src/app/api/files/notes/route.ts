@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { promises as fs } from 'fs'
 import path from 'path'
+import { existsSync } from 'fs'
 
-const WORKSPACE_DIR = '/home/connor_patton/.openclaw/workspace'
+// Support both local and Railway deployments
+const WORKSPACE_DIR = process.env.WORKSPACE_DIR || '/home/connor_patton/.openclaw/workspace'
 
 const noteCategories: { [key: string]: string } = {
   'AGENTS.md': 'system',
@@ -17,7 +19,27 @@ const noteCategories: { [key: string]: string } = {
 
 export async function GET(request: NextRequest) {
   try {
-    const files = []
+    const files: any[] = []
+    
+    // Check if workspace directory exists
+    if (!existsSync(WORKSPACE_DIR)) {
+      // Return sample data for Railway deployment
+      return NextResponse.json({
+        files: [
+          {
+            name: 'SOUL.md',
+            path: 'SOUL.md',
+            category: 'system',
+            size: '1.2 KB',
+            lastModified: 'today',
+            description: 'Core identity and personality configuration',
+            preview: '# SOUL.md — Jarvis Core Identity...',
+            fullContent: '# SOUL.md\n\nJarvis Core Identity Configuration\n\nFor live data, set WORKSPACE_DIR environment variable.'
+          }
+        ]
+      })
+    }
+    
     const noteFiles = [
       'AGENTS.md',
       'SOUL.md',

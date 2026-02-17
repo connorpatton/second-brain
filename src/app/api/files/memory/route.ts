@@ -1,12 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { promises as fs } from 'fs'
 import path from 'path'
+import { existsSync } from 'fs'
 
-const WORKSPACE_DIR = '/home/connor_patton/.openclaw/workspace'
+// Support both local and Railway deployments
+const WORKSPACE_DIR = process.env.WORKSPACE_DIR || '/home/connor_patton/.openclaw/workspace'
 
 export async function GET(request: NextRequest) {
   try {
-    const files = []
+    const files: any[] = []
+    
+    // Check if workspace directory exists
+    if (!existsSync(WORKSPACE_DIR)) {
+      // Return sample data for Railway deployment
+      return NextResponse.json({
+        files: [
+          {
+            name: 'MEMORY.md',
+            path: 'MEMORY.md',
+            type: 'main',
+            size: '2.3 KB',
+            lastModified: 'today',
+            preview: 'Jarvis Memory - Connor Patton\'s AI Assistant Knowledge Base...',
+            fullContent: '# Jarvis Memory\n\n## About Connor\n- Personal AI Assistant\n- Launched February 2026\n\nFor live data, set WORKSPACE_DIR environment variable.'
+          }
+        ]
+      })
+    }
     
     // Read MEMORY.md
     try {
